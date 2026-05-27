@@ -15,8 +15,8 @@ class OrderModelAssemblerTest {
         val order = Order(id = 1L, description = "test", status = OrderStatus.IN_PROGRESS)
         val model = assembler.toModel(order)
 
-        assertTrue(model.links.any { it.rel.value == "cancel" })
-        assertTrue(model.links.any { it.rel.value == "complete" })
+        assertTrue(model.links.any { it.rel.value() == "cancel" })
+        assertTrue(model.links.any { it.rel.value() == "complete" })
     }
 
     @Test
@@ -24,8 +24,8 @@ class OrderModelAssemblerTest {
         val order = Order(id = 2L, description = "test", status = OrderStatus.COMPLETED)
         val model = assembler.toModel(order)
 
-        assertTrue(model.links.none { it.rel.value == "cancel" })
-        assertTrue(model.links.none { it.rel.value == "complete" })
+        assertTrue(model.links.none { it.rel.value() == "cancel" })
+        assertTrue(model.links.none { it.rel.value() == "complete" })
     }
 
     @Test
@@ -33,8 +33,8 @@ class OrderModelAssemblerTest {
         val order = Order(id = 3L, description = "test", status = OrderStatus.CANCELLED)
         val model = assembler.toModel(order)
 
-        assertTrue(model.links.none { it.rel.value == "cancel" })
-        assertTrue(model.links.none { it.rel.value == "complete" })
+        assertTrue(model.links.none { it.rel.value() == "cancel" })
+        assertTrue(model.links.none { it.rel.value() == "complete" })
     }
 
     @Test
@@ -42,7 +42,7 @@ class OrderModelAssemblerTest {
         val order = Order(id = 1L, description = "test", status = OrderStatus.IN_PROGRESS)
         val model = assembler.toModel(order)
 
-        assertTrue(model.links.any { it.rel.value == "self" })
-        assertTrue(model.links.any { it.rel.value == "orders" })
+        assertTrue(model.links.any { it.rel.value() == "self" })
+        assertTrue(model.links.any { it.rel.value() == "orders" })
     }
 }

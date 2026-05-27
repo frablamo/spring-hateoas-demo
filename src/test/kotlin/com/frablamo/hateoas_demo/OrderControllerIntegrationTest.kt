@@ -2,7 +2,7 @@ package com.frablamo.hateoas_demo
 
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
@@ -36,13 +36,13 @@ class OrderControllerIntegrationTest {
 
     @Test
     fun `list orders returns collection`() {
-        // create one first
         val json = """{"description": "list test"}"""
         mockMvc.perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(json))
+            .andExpect(status().isCreated)
 
         mockMvc.perform(get("/orders").accept("application/hal+json"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$._embedded.orders").exists())
+            .andExpect(jsonPath("$._embedded.orderList").exists())
             .andExpect(jsonPath("$._links.self").exists())
     }
 
