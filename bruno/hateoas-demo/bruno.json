@@ -1,0 +1,50 @@
+{
+  "version": "1",
+  "name": "hateoas-demo",
+  "type": "collection",
+  "ignore": [],
+  "items": [
+    {
+      "name": "Create Order",
+      "request": {
+        "url": "{{base_url}}/orders",
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "json",
+          "json": "{ \"description\": \"My order\" }"
+        }
+      }
+    },
+    {
+      "name": "List Orders",
+      "request": {
+        "url": "{{base_url}}/orders",
+        "method": "GET"
+      }
+    },
+    {
+      "name": "Get Order by ID",
+      "request": {
+        "url": "{{base_url}}/orders/1",
+        "method": "GET"
+      }
+    },
+    {
+      "name": "Cancel Order",
+      "request": {
+        "url": "{{base_url}}/orders/1/cancel",
+        "method": "POST"
+      }
+    },
+    {
+      "name": "Complete Order",
+      "request": {
+        "url": "{{base_url}}/orders/1/complete",
+        "method": "POST"
+      }
+    }
+  ]
+}

@@ -1,74 +1,153 @@
-# hateoas-demo — VS Code setup for Kotlin + Spring Boot
+# hateoas-demo
 
-Quick steps to get a working environment in VS Code.
+A Spring HATEOAS REST API demo built with Kotlin and Spring Boot. Manages simple `Order` resources with hypermedia links (`self`, `orders`, `cancel`, `complete`) that change dynamically based on the order's state — a practical example of HATEOAS (Hypermedia as the Engine of Application State).
 
-1) Install recommended extensions (Extensions view Ctrl+Shift+X):
-- `vscjava.vscode-java-pack`
-- `fwcd.kotlin`
-- `pivotal.vscode-spring-boot`
-- `richardwillis.vscode-gradle` (Gradle tasks)
-- `redhat.vscode-yaml`
+## Tech Stack
 
-2) Make the Gradle wrapper executable:
+| | |
+|---|---|
+| **Language** | Kotlin 2.2.x (JVM) |
+| **Framework** | Spring Boot 4.0.x |
+| **Build** | Gradle (wrapper) |
+| **Persistence** | Spring Data JPA / H2 in-memory |
+| **HATEOAS** | Spring HATEOAS |
+| **API docs** | SpringDoc OpenAPI (Swagger UI) |
+| **Validation** | Jakarta Bean Validation |
+| **Testing** | JUnit 5, MockMvc, Testcontainers |
+
+## Prerequisites
+
+- Java 21 JDK
+
+## Quick Start
+
 ```bash
 chmod +x ./gradlew
-```
-
-3) Set `JAVA_HOME` (Linux example). Replace the path with your JDK 21 installation:
-```bash
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-export PATH="$JAVA_HOME/bin:$PATH"
-```
-
-4) Use the Gradle extension or run tasks from the Command Palette / Terminal:
-```bash
-./gradlew build
 ./gradlew bootRun
+```
+
+The app starts on `http://localhost:8080`.
+
+## Running Tests
+
+```bash
 ./gradlew test
 ```
 
-5) If the Gradle panel in VS Code doesn't show tasks: open Command Palette → `Gradle: Refresh Tasks`.
+## Useful URLs
 
-Notes:
-- If your JDK is installed elsewhere, update the path in `.vscode/settings.json` (`java.home` and `java.configuration.runtimes`).
-- The repository already contains VS Code helpers: `.vscode/extensions.json`, `.vscode/launch.json`, and `.vscode/tasks.json`.
+| URL | Description |
+|---|---|
+| `http://localhost:8080/orders` | API base |
+| `http://localhost:8080/swagger-ui.html` | Swagger UI |
+| `http://localhost:8080/v3/api-docs` | OpenAPI spec (JSON) |
+| `http://localhost:8080/h2-console` | H2 Console (`jdbc:h2:mem:ordersdb`) |
 
-## Using SDKMAN to install Java
+## API Reference
 
-If you manage Java with SDKMAN, install a Java 21 JDK and make it the default for your shell.
+All endpoints are under `/orders`.
 
-1. List available JVMs and find a Java 21 identifier:
-
-```bash
-sdk list java
-```
-
-2. Install a Java 21 distribution (replace `<id>` with the identifier you chose):
+### `GET /orders` — List all orders
 
 ```bash
-sdk install java <id>
-sdk default java <id>
+curl http://localhost:8080/orders
 ```
 
-3. Verify Java is available and points to the SDKMAN installation:
+```json
+{
+  "_embedded": {
+    "orderList": [
+      {
+        "id": 1,
+        "description": "My order",
+        "status": "IN_PROGRESS",
+        "createdAt": "2026-05-28T12:00:00Z",
+        "_links": {
+          "self": { "href": "/orders/1" },
+          "orders": { "href": "/orders" },
+          "cancel": { "href": "/orders/1/cancel" },
+          "complete": { "href": "/orders/1/complete" }
+        }
+      }
+    ]
+  },
+  "_links": {
+    "self": { "href": "/orders" }
+  }
+}
+```
+
+### `POST /orders` — Create an order
 
 ```bash
-java -version
-echo $JAVA_HOME
+curl -X POST http://localhost:8080/orders \
+  -H "Content-Type: application/json" \
+  -d '{"description": "My first order"}'
 ```
 
-4. Important: launch VS Code from the same terminal so it inherits the SDKMAN `JAVA_HOME`:
+Returns `201 Created` with the `Location` header pointing to the new resource.
+
+### `GET /orders/{id}` — Get a single order
 
 ```bash
-code .
+curl http://localhost:8080/orders/1
 ```
 
-Then use the Gradle tasks or run the wrapper:
+Returns `200` with the HAL resource, or `404` if not found.
+
+### `POST /orders/{id}/cancel` — Cancel an order
 
 ```bash
-chmod +x ./gradlew
-./gradlew build
+curl -X POST http://localhost:8080/orders/1/cancel
 ```
 
-If you prefer not to launch VS Code from the terminal, you can set the `java.home` setting in `.vscode/settings.json` to the SDKMAN path shown by `echo $JAVA_HOME`.
+- `200` — Order is now `CANCELLED`; `cancel`/`complete` links are removed.
+- `409` — Order is not `IN_PROGRESS`.
 
+### `POST /orders/{id}/complete` — Complete an order
+
+```bash
+curl -X POST http://localhost:8080/orders/1/complete
+```
+
+- `200` — Order is now `COMPLETED`; `cancel`/`complete` links are removed.
+- `409` — Order is not `IN_PROGRESS`.
+
+### Error format
+
+```json
+{ "message": "Order 99999 not found" }
+```
+
+| Status | Condition |
+|---|---|
+| `404 Not Found` | Order ID does not exist |
+| `409 Conflict` | Invalid state transition (cancel/complete a non-`IN_PROGRESS` order) |
+
+## HATEOAS Design
+
+The `OrderModelAssembler` conditionally adds action links based on the order's status:
+
+- **Always present:** `self` (link to this order), `orders` (link to collection)
+- **Only when `IN_PROGRESS`:** `cancel`, `complete`
+- **Terminal states** (`COMPLETED`, `CANCELLED`): no action links
+
+This tells the client exactly what actions are available at any moment, eliminating the need to hardcode URLs or guess valid transitions.
+
+## State Machine
+
+```
+IN_PROGRESS  ──►  COMPLETED
+     │
+     └──►  CANCELLED
+```
+
+Both `COMPLETED` and `CANCELLED` are terminal — no further transitions allowed.
+
+## Bruno Collection
+
+A [Bruno](https://www.usebruno.com/) API collection is available in the `bruno/` directory. Import it into Bruno to explore the API interactively.
+
+## VS Code Setup
+
+See `.vscode/extensions.json` for recommended extensions. The Gradle wrapper handles the build — no IDE plugin required.

@@ -1,0 +1,24 @@
+meta {
+  name: Cancel Order
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/orders/{{order_id}}/cancel
+}
+
+headers {
+  Accept: application/json
+}
+
+vars {
+  order_id: 1
+}
+
+tests {
+  expect(res.status).to.equal(200);
+  expect(res.body.status).to.equal('CANCELLED');
+  expect(res.body._links).to.not.have.property('cancel');
+  expect(res.body._links).to.not.have.property('complete');
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Get Order by ID
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/orders/{{order_id}}
+}
+
+headers {
+  Accept: application/json
+}
+
+vars {
+  order_id: 1
+}
+
+tests {
+  expect(res.status).to.equal(200);
+  expect(res.body).to.have.property('_links');
+  expect(res.body._links).to.have.property('self');
+  expect(res.body._links).to.have.property('orders');
+}

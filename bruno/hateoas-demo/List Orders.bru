@@ -1,0 +1,19 @@
+meta {
+  name: List Orders
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/orders
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  expect(res.status).to.equal(200);
+  expect(res.body).to.have.property('_embedded');
+  expect(res.body).to.have.property('_links');
+}
